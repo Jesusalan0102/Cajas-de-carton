@@ -1,0 +1,13 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+!.env.example
+backend/.env
+backend/tests
+herramientas
+docs
+*.md
+*.patch

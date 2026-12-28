@@ -1,0 +1,63 @@
+name: CI Backend
+
+# Corre en cada push y en cada PR que toque algo del backend.
+# Objetivo: que un error de sintaxis o un import roto se detecte aquí,
+# no cuando ya está desplegado.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'backend/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: pruebas
+          MYSQL_ROOT_PASSWORD: pruebas
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ppruebas" --health-interval=10s --health-retries=12
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Verificar sintaxis
+        run: find . -name "*.py" -not -path "./tests/*" -print0 | xargs -0 python -m py_compile
+
+      - name: Pruebas unitarias
+        run: python -m pytest tests/ -v
+
+      - name: Flujo completo con base de datos
+        if: success() || failure()
+        env:
+          JASS_TEST_DB: "1"
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASSWORD: pruebas
+          DB_NAME: pruebas
+        run: python -m pytest tests/test_integracion_bd.py -v

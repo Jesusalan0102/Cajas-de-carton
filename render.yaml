@@ -1,0 +1,34 @@
+# Despliegue en Render (New → Blueprint → elegir este repositorio (rama main)).
+# Los valores con "sync: false" se capturan en el panel de Render; nunca se guardan en el repositorio.
+services:
+  - type: web
+    name: jass-cajas
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: bash backend/start.sh
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"          # TiDB Cloud; MySQL normal usa 3306
+      - key: DB_NAME
+        value: jass_cajas
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SETUP_TOKEN
+        generateValue: true
+      - key: JASS_ENFORCE_SECRETS
+        value: "1"
+      - key: LICENSE_REQUIRED
+        value: "0"
