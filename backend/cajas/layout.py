@@ -5,7 +5,7 @@ from cajas.roles import ROLES
 
 BASE_STYLE = """
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/tabler-icons.min.css">
 <style>
     :root {
         --brand-blue: #002B5B;
@@ -289,6 +289,26 @@ BASE_STYLE = """
     .login-card { border-radius: 14px; }
     .global-search-item-sub { font-size: 0.8rem; color: var(--text-secondary, #8a97ab); }
 </style>
+<style>
+/* Tema JASS neón */
+body.theme-dark{--bg-page:#060b16;--bg-page-2:#081020;--bg-page-3:#0a1428;--bg-surface:#0f1a2e;--bg-surface-2:#132240;--text-primary:#e8f1ff;--text-secondary:#9db0cc;--border-color:#21375c;--border-color-soft:#172844}
+.app-header{border-bottom:1px solid #22d3ee66;box-shadow:0 8px 28px #0ea5e91f}
+.section-title{background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-color);border-left:4px solid #22d3ee;border-radius:8px}
+body.theme-dark .section-title{color:var(--text-primary)}
+.kpi-wrap,.tarjeta{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;transition:border-color .15s,box-shadow .15s}
+.kpi-wrap:hover,.tarjeta:hover{border-color:#22d3ee;box-shadow:0 0 0 1px #22d3ee55,0 10px 30px #0891b226}
+.nav-item{transition:background .15s,box-shadow .15s}
+.nav-item.active{box-shadow:inset 3px 0 0 #22d3ee}
+.nav-grupo{margin:14px 12px 4px;font-size:.8rem;font-weight:600;color:#7dd3fc}
+.tabla table{border-collapse:collapse;width:100%}
+.tabla th{position:sticky;top:0;background:var(--bg-surface-2);color:var(--text-primary);text-align:left}
+.tabla tbody tr:hover{background:#22d3ee14}
+.tabla td{border-bottom:1px solid var(--border-color-soft)}
+.modal-content{width:min(760px,94vw);max-width:94vw;border:1px solid var(--border-color);border-radius:16px}
+.form input,.form select,.form textarea{background:var(--bg-surface-2);color:var(--text-primary);border:1px solid var(--border-color);border-radius:9px}
+:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 """
 
 _OFICINA = [r for r in ROLES if r != "tecnico"]
@@ -366,6 +386,13 @@ document.getElementById('sidebarUser').textContent = window.username;
 document.getElementById('sidebarRole').textContent = ROLES[window.role] || window.role;
 document.getElementById('navMenu').innerHTML = MENU.filter(m => m.roles.includes(window.role)).map(m =>
   `<a class="nav-item" data-id="${{m.id}}" href="${{m.url}}"><i class="ti ti-${{m.icon}}"></i><span>${{m.label}}</span></a>`).join('');
+// Encabezados de grupo, antes de la primera opción visible de cada bloque
+[['Ventas',['cotizaciones','pedidos']],['Producción',['productos','herramentales','ordenes','planeacion','paros','calidad']],
+ ['Inventario y envíos',['compras','inventario','embarques','mantenimiento','trazabilidad']],['Catálogos',['clientes','proveedores','materiales','maquinas']],
+ ['Personal',['checkin','asistencia']]].forEach(([titulo, ids]) => {{
+  const primero = ids.map(id => document.querySelector(`.nav-item[data-id="${{id}}"]`)).find(Boolean);
+  if (primero) primero.insertAdjacentHTML('beforebegin', `<div class="nav-grupo">${{titulo}}</div>`);
+}});
 function marcarMenu(id) {{ document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.id === id)); }}
 marcarMenu('{pagina_activa}');
 function toggleSidebar() {{
@@ -374,7 +401,7 @@ function toggleSidebar() {{
   }} else document.body.classList.toggle('sidebar-hidden');
 }}
 function toggleTheme() {{ const d = document.body.classList.toggle('theme-dark'); try {{ localStorage.setItem('theme', d ? 'dark' : 'light'); }} catch (e) {{}} }}
-try {{ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('theme-dark'); }} catch (e) {{}}
+try {{ if (localStorage.getItem('theme') !== 'light') document.body.classList.add('theme-dark'); }} catch (e) {{}}
 function logout() {{ localStorage.clear(); window.location.href = '/app'; }}
 </script>
 {extra_scripts}
