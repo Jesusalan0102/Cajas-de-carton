@@ -15,7 +15,7 @@ def inicio():
 @router.get("/app/planta", response_class=HTMLResponse)
 def planta():
     return pagina_con_menu("Planta", '<div id="vista"></div><div class="modal" id="modal"><div class="modal-content" id="modalCuerpo"></div></div>',
-                           extra_scripts='<link rel="stylesheet" href="/static/planta.css?v=1"><script src="/static/planta.js?v=2"></script><script src="/static/tareas.js?v=1"></script>')
+                           extra_scripts='<link rel="stylesheet" href="/static/planta.css?v=1"><script src="/static/planta.js?v=2"></script><script src="/static/tareas.js?v=1"></script><script src="/static/evidencias.js?v=1"></script>')
 
 
 @router.get("/app", response_class=HTMLResponse)
