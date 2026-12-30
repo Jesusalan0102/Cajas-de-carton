@@ -308,6 +308,9 @@ def terminar(id_: int, data: TerminarIn, user=Depends(requiere(*OPERA))):
         op, o = _operacion_propia(cur, id_, user)
         if o["estado"] != "en_proceso":
             error("Primero inicia la operación")
+        cur.execute("SELECT COUNT(*) AS n FROM adjuntos WHERE entidad='operacion' AND entidad_id=%s", (id_,))
+        if not cur.fetchone()["n"]:
+            error("Sube una foto de evidencia antes de terminar")
         total = data.buenas + data.merma
         if total <= 0:
             error("Captura las piezas producidas", 422)

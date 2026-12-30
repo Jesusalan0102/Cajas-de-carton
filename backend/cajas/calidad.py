@@ -167,8 +167,14 @@ def subir_foto(entidad: str = Form(...), entidad_id: int = Form(...), archivo: U
                user=Depends(verify_token)):
     if user["role"] == "visor":
         error("Tu rol es de solo lectura", 403)
-    if entidad not in ("operacion", "orden", "nc", "producto", "embarque"):
+    if entidad not in ("tarea", "operacion", "orden", "nc", "producto", "embarque"):
         error("Destino inválido", 422)
+    if user["role"] == "tecnico" and entidad in ("tarea", "operacion"):
+        sql = ("SELECT asignado AS u FROM tareas WHERE id=%s" if entidad == "tarea"
+               else "SELECT operador AS u FROM op_operaciones WHERE id=%s")
+        fila = execute_read(sql, (entidad_id,))
+        if not fila or fila[0]["u"] not in (None, user["username"]):
+            error("Está asignada a otra persona", 403)
     contenido = archivo.file.read(MAX_FOTO + 1)
     if len(contenido) > MAX_FOTO:
         error("La foto pesa más de 4 MB", 413)

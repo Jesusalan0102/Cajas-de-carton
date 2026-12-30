@@ -87,6 +87,9 @@ TABLAS = {
     "no_conformidades": f"{ID}, folio VARCHAR(20) NOT NULL UNIQUE, op_id INT, lote_id INT, descripcion TEXT NOT NULL, "
                         "disposicion VARCHAR(20), estado VARCHAR(12) NOT NULL DEFAULT 'abierta', usuario VARCHAR(80), "
                         f"cerrada_en DATETIME, {CREADO}",
+    "tareas": f"{ID}, titulo VARCHAR(120) NOT NULL, descripcion VARCHAR(1000), asignado VARCHAR(80) NOT NULL, vence DATE, "
+              f"estado VARCHAR(12) NOT NULL DEFAULT 'pendiente', comentario VARCHAR(255), creado_por VARCHAR(80), "
+              f"revisado_por VARCHAR(80), {CREADO}",
     "adjuntos": f"{ID}, entidad VARCHAR(20) NOT NULL, entidad_id INT NOT NULL, nombre VARCHAR(150), mime VARCHAR(40) NOT NULL, "
                 f"contenido LONGBLOB NOT NULL, usuario VARCHAR(80), {CREADO}, INDEX i_ent (entidad, entidad_id)",
 

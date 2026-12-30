@@ -43,7 +43,7 @@ from routers.licencia_router import router as licencia_router
 from licencia import middleware_licencia
 
 # ── Operación de la planta de cartón (ver cajas/) ─────────────────────────────
-from cajas import almacen, calidad, catalogos, comercial, embarques, mantenimiento, produccion, reportes
+from cajas import almacen, calidad, catalogos, comercial, embarques, mantenimiento, produccion, reportes, tareas
 from cajas.paginas import router as paginas_router
 from routers.usuarios_router import router as usuarios_router
 
@@ -108,7 +108,7 @@ app.include_router(licencia_router)
 app.include_router(paginas_router)
 app.include_router(asistencia_paginas)
 app.include_router(usuarios_router)
-for _modulo in (catalogos, comercial, almacen, produccion, calidad, embarques, mantenimiento, reportes):
+for _modulo in (catalogos, comercial, almacen, produccion, tareas, calidad, embarques, mantenimiento, reportes):
     app.include_router(_modulo.router)
 
 app.include_router(asistencia_router,    prefix="/api")

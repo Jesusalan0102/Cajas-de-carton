@@ -119,14 +119,14 @@ function pintar(raiz, { botones = '', html, acciones = {} }) {
 async function verFotos(entidad, id) {
   const lista = await api(`adjuntos/${entidad}/${id}`);
   modal(`<h2 style="margin-top:0">Fotos</h2><div class="fotos"></div>
-    <input type="file" accept="image/jpeg,image/png,image/webp" id="nuevaFoto">`);
+    <input type="file" accept="image/*" capture="environment" id="nuevaFoto">`);
   for (const f of lista) {
     const r = await fetchAuth('/api/cajas/adjunto/' + f.id);
     const img = new Image(); img.src = URL.createObjectURL(await r.blob()); img.alt = f.nombre; img.title = f.usuario;
     $('.fotos').appendChild(img);
   }
   $('#nuevaFoto').onchange = async ev => {
-    const fd = new FormData(); fd.append('entidad', entidad); fd.append('entidad_id', id); fd.append('archivo', ev.target.files[0]);
+    const fd = new FormData(); fd.append('entidad', entidad); fd.append('entidad_id', id); try { fd.append('archivo', await reducirFoto(ev.target.files[0]), 'evidencia.jpg'); } catch (err) { return aviso('No se pudo leer la foto', true); }
     try { await api('adjuntos', 'POST', fd); aviso('Foto guardada'); await verFotos(entidad, id); } catch (err) { aviso(err.message, true); }
   };
 }
