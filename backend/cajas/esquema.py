@@ -92,6 +92,10 @@ TABLAS = {
               f"revisado_por VARCHAR(80), {CREADO}",
     "evidencia_meta": "adjunto_id INT PRIMARY KEY, seccion VARCHAR(12), clave CHAR(36)",
     "evidencia_partes": "clave CHAR(36) NOT NULL, n INT NOT NULL, usuario VARCHAR(80), datos LONGBLOB NOT NULL, PRIMARY KEY (clave, n)",
+    "bitacora": f"{ID}, usuario VARCHAR(80), metodo VARCHAR(8), ruta VARCHAR(200), {CREADO}",
+    "aprobaciones": f"{ID}, token VARCHAR(64) NOT NULL UNIQUE, producto_id INT NOT NULL, revision VARCHAR(10), "
+                    f"estado VARCHAR(12) NOT NULL DEFAULT 'pendiente', nombre VARCHAR(80), comentario VARCHAR(500), "
+                    f"vence DATETIME NOT NULL, respondido_en DATETIME, {CREADO}",
     "adjuntos": f"{ID}, entidad VARCHAR(20) NOT NULL, entidad_id INT NOT NULL, nombre VARCHAR(150), mime VARCHAR(40) NOT NULL, "
                 f"contenido LONGBLOB NOT NULL, usuario VARCHAR(80), {CREADO}, INDEX i_ent (entidad, entidad_id)",
 

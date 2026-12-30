@@ -318,6 +318,7 @@ MENU = [
     ("tablero", "chart-bar", "Tablero", "/app/planta#tablero", _OFICINA),
     ("piso", "player-play", "Mis operaciones", "/app/planta#piso", ["tecnico", "lider", "admin"]),
     ("tareas", "checklist", "Tareas y evidencias", "/app/planta#tareas", ["admin", "lider", "calidad", "planeacion", "tecnico"]),
+    ("documentos", "printer", "Documentos y QR", "/app/planta#documentos", ["admin", "lider", "calidad", "planeacion", "ventas"]),
     ("cotizaciones", "calculator", "Cotizaciones", "/app/planta#cotizaciones", ["admin", "ventas", "visor"]),
     ("pedidos", "shopping-cart", "Pedidos", "/app/planta#pedidos", ["admin", "ventas", "visor", "planeacion", "almacen", "lider"]),
     ("productos", "box", "Fichas técnicas", "/app/planta#productos", _OFICINA),

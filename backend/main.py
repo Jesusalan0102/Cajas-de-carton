@@ -43,7 +43,7 @@ from routers.licencia_router import router as licencia_router
 from licencia import middleware_licencia
 
 # ── Operación de la planta de cartón (ver cajas/) ─────────────────────────────
-from cajas import almacen, calidad, catalogos, comercial, embarques, mantenimiento, produccion, reportes, tareas, evidencias
+from cajas import almacen, calidad, catalogos, comercial, embarques, mantenimiento, produccion, reportes, tareas, evidencias, extras
 from cajas.paginas import router as paginas_router
 from routers.usuarios_router import router as usuarios_router
 
@@ -64,6 +64,7 @@ app = FastAPI(
 # La licencia se revisa dentro de CORS: así incluso las respuestas 403 de "licencia requerida"
 # llevan los encabezados CORS. Solo actúa si LICENSE_REQUIRED=1 (por defecto no hace nada).
 from starlette.middleware.base import BaseHTTPMiddleware
+app.add_middleware(BaseHTTPMiddleware, dispatch=extras.middleware_bitacora)
 app.add_middleware(BaseHTTPMiddleware, dispatch=middleware_licencia)
 # Marca del cliente (nombre, logo, colores) aplicada a las páginas HTML. Ver marca.py.
 from marca import middleware_marca
@@ -108,7 +109,7 @@ app.include_router(licencia_router)
 app.include_router(paginas_router)
 app.include_router(asistencia_paginas)
 app.include_router(usuarios_router)
-for _modulo in (catalogos, comercial, almacen, produccion, tareas, evidencias, calidad, embarques, mantenimiento, reportes):
+for _modulo in (catalogos, comercial, almacen, produccion, tareas, evidencias, extras, calidad, embarques, mantenimiento, reportes):
     app.include_router(_modulo.router)
 
 app.include_router(asistencia_router,    prefix="/api")
@@ -145,3 +146,9 @@ async def startup_event():
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 9000)))
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    from fastapi.responses import FileResponse
+    return FileResponse(_STATIC_DIR / "sw.js", media_type="application/javascript")
