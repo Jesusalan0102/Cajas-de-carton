@@ -64,7 +64,7 @@ async def login():
         </div>
         <div class="login-card">
             <img src="/static/jass-logo.png">
-            <h2>Planta de cartón</h2>
+            <h2>JASS Trace</h2>
             <p>Panel de Acceso</p>
             <form id="loginForm">
                 <input type="text" id="username" placeholder="Usuario" required autocomplete="off">

@@ -299,7 +299,15 @@ body.theme-dark .section-title{color:var(--text-primary)}
 .kpi-wrap:hover,.tarjeta:hover{border-color:#22d3ee;box-shadow:0 0 0 1px #22d3ee55,0 10px 30px #0891b226}
 .nav-item{transition:background .15s,box-shadow .15s}
 .nav-item.active{box-shadow:inset 3px 0 0 #22d3ee}
-.nav-grupo{margin:14px 12px 4px;font-size:.8rem;font-weight:600;color:#7dd3fc}
+.nav-grupo summary{cursor:pointer;list-style:none}.nav-grupo summary::-webkit-details-marker{display:none}
+.nav-grupo .flecha{margin-left:auto;transition:transform .15s}.nav-grupo[open] .flecha{transform:rotate(180deg)}
+.sidebar details .nav-item:not(summary){padding-left:3rem;font-size:.92rem}
+.sidebar .nav-item[data-id]{margin-left:-1rem}
+.sidebar details .nav-item i{font-size:18px}
+body.theme-dark .kpi-num,body.theme-dark .app-body h2,body.theme-dark .app-body h3,body.theme-dark .app-body h4,body.theme-dark .app-body a{color:var(--text-primary)}
+body.theme-dark .kpi-wrap.green .kpi-num{color:#4ade80}body.theme-dark .kpi-wrap.amber .kpi-num{color:#fbbf24}body.theme-dark .kpi-wrap.red .kpi-num{color:#f87171}
+body.theme-dark .app-body td,body.theme-dark .modal-content,body.theme-dark .modal-content label{color:var(--text-primary)}
+body:not(.theme-dark) .form input,body:not(.theme-dark) .form select,body:not(.theme-dark) .form textarea{background:#fff;color:#14213d}
 .tabla table{border-collapse:collapse;width:100%}
 .tabla th{position:sticky;top:0;background:var(--bg-surface-2);color:var(--text-primary);text-align:left}
 .tabla tbody tr:hover{background:#22d3ee14}
@@ -322,7 +330,7 @@ MENU = [
     ("cotizaciones", "calculator", "Cotizaciones", "/app/planta#cotizaciones", ["admin", "ventas", "visor"]),
     ("pedidos", "shopping-cart", "Pedidos", "/app/planta#pedidos", ["admin", "ventas", "visor", "planeacion", "almacen", "lider"]),
     ("productos", "box", "Fichas técnicas", "/app/planta#productos", _OFICINA),
-    ("herramentales", "stamp", "Troqueles y grabados", "/app/planta#herramentales", ["admin", "diseno", "lider", "visor"]),
+    ("herramentales", "cut", "Troqueles y grabados", "/app/planta#herramentales", ["admin", "diseno", "lider", "visor"]),
     ("ordenes", "clipboard-list", "Órdenes de producción", "/app/planta#ordenes", _OFICINA),
     ("planeacion", "calendar", "Planeación", "/app/planta#planeacion", ["admin", "planeacion", "lider", "visor"]),
     ("paros", "player-pause", "Paros", "/app/planta#paros", ["admin", "planeacion", "lider", "visor"]),
@@ -388,13 +396,22 @@ document.getElementById('sidebarUser').textContent = window.username;
 document.getElementById('sidebarRole').textContent = ROLES[window.role] || window.role;
 document.getElementById('navMenu').innerHTML = MENU.filter(m => m.roles.includes(window.role)).map(m =>
   `<a class="nav-item" data-id="${{m.id}}" href="${{m.url}}"><i class="ti ti-${{m.icon}}"></i><span>${{m.label}}</span></a>`).join('');
-// Encabezados de grupo, antes de la primera opción visible de cada bloque
-[['Ventas',['cotizaciones','pedidos']],['Producción',['productos','herramentales','ordenes','planeacion','paros','calidad']],
- ['Inventario y envíos',['compras','inventario','embarques','mantenimiento','trazabilidad']],['Catálogos',['clientes','proveedores','materiales','maquinas']],
- ['Personal',['checkin','asistencia']]].forEach(([titulo, ids]) => {{
-  const primero = ids.map(id => document.querySelector(`.nav-item[data-id="${{id}}"]`)).find(Boolean);
-  if (primero) primero.insertAdjacentHTML('beforebegin', `<div class="nav-grupo">${{titulo}}</div>`);
+// Grupos desplegables: solo aparecen los que el rol puede ver
+const navMenu = document.getElementById('navMenu');
+[['Ventas','shopping-cart',['cotizaciones','pedidos','documentos']],
+ ['Producción','settings',['productos','herramentales','ordenes','planeacion','paros','calidad','mantenimiento']],
+ ['Inventario y envíos','truck',['compras','inventario','embarques','trazabilidad']],
+ ['Catálogos','database',['clientes','proveedores','materiales','maquinas']],
+ ['Administración','shield',null]].forEach(([titulo, icono, ids]) => {{
+  const sueltos = ['tablero','piso','tareas','checkin'];
+  const items = [...navMenu.querySelectorAll(':scope > .nav-item')].filter(a => ids ? ids.includes(a.dataset.id) : !sueltos.includes(a.dataset.id));
+  if (!items.length) return;
+  const g = document.createElement('details'); g.className = 'nav-grupo';
+  g.innerHTML = `<summary class="nav-item"><i class="ti ti-${{icono}}"></i><span>${{titulo}}</span><i class="ti ti-chevron-down flecha"></i></summary>`;
+  g.append(...items); navMenu.append(g);
 }});
+new MutationObserver(() => {{ const a = navMenu.querySelector('details .nav-item.active'); if (a) a.closest('details').open = true; }})
+  .observe(navMenu, {{ subtree: true, attributeFilter: ['class'] }});
 function marcarMenu(id) {{ document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.id === id)); }}
 marcarMenu('{pagina_activa}');
 function toggleSidebar() {{
